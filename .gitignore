@@ -65,3 +65,7 @@ derby.log
 checkpoint/
 .checkpoint/
 spark-warehouse/
+
+# Local Antigravity & Spec-Kit planning files (keep local only)
+.specify/
+specs/
