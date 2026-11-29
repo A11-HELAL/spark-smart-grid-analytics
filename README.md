@@ -1,29 +1,20 @@
 # Distributed Smart-Grid Demand & Tariff Analytics
 
-> **4th-Year Big Data Analytics Course Project**  
-> **Apache Spark (PySpark) & Hadoop HDFS Pipeline on Google Colab**
+4th-Year Big Data Analytics Course Project analyzing the Smart Meters in London dataset (~2.5 GB / 30M+ rows) with PySpark and Hadoop HDFS on Google Colab.
 
----
+## Team Members
 
-## 👥 Project Team
+- Ahmed Saad
+- Mohamed Abu-elhajjaj
+- Shrief Abdelmoati
+- Moustafa Mahmoud
+- Sameh Esam
 
-- **Ahmed Saad**
-- **Mohamed Abu-elhajjaj**
-- **Shrief Abdelmoati**
-- **Moustafa Mahmoud**
-- **Sameh Esam**
+## Project Overview
 
----
+We compare household electricity demand under Dynamic Time-of-Use (`ToU`) tariffs versus Standard (`Std`) flat-rate tariffs, examine peak load shifting, and correlate consumption with London hourly weather observations.
 
-## 📌 Project Overview
-
-This project implements a scalable, distributed Big Data analytics pipeline using **Apache Spark (PySpark)** and **Hadoop HDFS** on Google Colab to analyze large-scale electricity consumption patterns from the **Smart Meters in London** dataset (~2.5 GB / 30M+ rows).
-
-The primary objective is to evaluate the impact of **Dynamic Time-of-Use (ToU)** tariffs versus **Standard (Std)** flat-rate tariffs on household peak load shifting, correlate demand with London meteorological observations, and demonstrate distributed data engineering best practices across storage, cleaning, and SQL analytics.
-
----
-
-## 📂 Repository Structure
+## Repository Structure
 
 ```text
 spark-smart-grid-analytics/
@@ -31,7 +22,7 @@ spark-smart-grid-analytics/
 ├── requirements.txt                         # Colab dependencies (pyspark, kagglehub, matplotlib)
 ├── src/
 │   ├── __init__.py
-│   ├── spark_config.py                      # HDFS paths, explicit METER_SCHEMA with tstp, load_small_csv, and Colab get_spark_session
+│   ├── spark_config.py                      # HDFS paths, explicit METER_SCHEMA, load_small_csv, and Colab get_spark_session
 │   └── rdd_ops.py                           # 7 core RDD operations for Phase 1
 └── notebooks/
     ├── 01_hdfs_and_rdd_ops.ipynb            # Phase 1: HDFS + RDDs
@@ -39,76 +30,33 @@ spark-smart-grid-analytics/
     └── 03_spark_sql_and_eda.ipynb           # Phase 3: Broadcast Joins, Spark SQL & EDA Visualizations
 ```
 
----
+## HDFS Storage Layout
 
-## 🏛️ System Architecture: Three-Layer HDFS Storage
+Single-node Hadoop HDFS (`hdfs://localhost:9000`, `dfs.replication=1`) separates data into three directories:
 
-All distributed data on single-node pseudo-distributed Hadoop HDFS (`hdfs://localhost:9000`, `dfs.replication=1`) is separated into three isolated layers:
+- `/raw`: Original CSV files (`halfhourly_dataset` blocks, `informations_households.csv`, `weather_hourly_darksky.csv`). Kept read-only by downstream jobs.
+- `/cleaned`: Cleaned Parquet files written during Phase 2 after fixing `"Null"` strings, deduplicating, and removing IQR outliers.
+- `/analytics`: Final Spark SQL summary tables and metrics written during Phase 3.
 
-```text
-hdfs://localhost:9000/
-├── /raw/                    # Tier 1: Immutable Ingested CSV Files
-│   ├── halfhourly_dataset/          # London smart meter half-hourly logs (block_0.csv ... block_N.csv)
-│   ├── informations_households.csv  # Household metadata, tariff designations (Std vs. ToU), Acorn groups
-│   └── weather_hourly_darksky.csv   # Hourly temperature, humidity, wind speed, summary
-│
-├── /cleaned/                # Tier 2: Validated Parquet Datasets (Phase 2)
-│   └── (Snappy-compressed Parquet; duplicates, "Null" strings, and IQR outliers removed)
-│
-└── /analytics/              # Tier 3: Spark SQL Aggregated Analytical Marts (Phase 3)
-    └── (KPI tables, hourly load curves, weather correlation summaries, ToU shift metrics)
-```
+## Running on Google Colab
 
-> [!IMPORTANT]
-> **Immutability of `/raw`**: Raw source CSV files in `/raw` are never overwritten or mutated in place; downstream Spark jobs read from `/raw` or `/cleaned` and write new outputs to the next tier.
-
----
-
-## 📊 Dataset Overview
-
-1. **`halfhourly_logs`** (`halfhourly_dataset/*.csv`):
-   - Loaded with explicit `METER_SCHEMA` (`LCLid`, `tstp`, `energy(kWh/hh)` as `StringType`) via `load_meter_dataframe` to avoid double-scanning ~2.5 GB of CSV data with `inferSchema`.
-2. **`informations_households`** (`informations_households.csv`):
-   - Small household lookup table (`LCLid`, `stdorToU`, `Acorn`, `Acorn_grouped`, `file`) loaded via `load_small_csv`.
-3. **`weather_hourly`** (`weather_hourly_darksky.csv`):
-   - Small hourly weather lookup table (`temperature`, `humidity`, `windSpeed`, `time`, `summary`) loaded via `load_small_csv`.
-
----
-
-## ☁️ Cloud Dataset Access (Google Colab)
-
-No multi-gigabyte CSV files are stored in this repository or downloaded locally. Inside Google Colab, the full Smart Meters in London archive is pulled directly from Kaggle via `kagglehub` before ingesting into HDFS `/raw`:
+No large CSV files are stored in Git or downloaded locally. Each notebook runs inside Google Colab, installs `requirements.txt`, and pulls the dataset straight from Kaggle using `kagglehub`:
 
 ```python
 import kagglehub
 
-# Download directly inside the Google Colab runtime (no local downloads)
 dataset_path = kagglehub.dataset_download("jeanmidev/smart-meters-in-london")
 print("Dataset downloaded to:", dataset_path)
 ```
 
-Install Colab dependencies from `requirements.txt` when starting a runtime:
+Install dependencies inside a Colab runtime with:
 
 ```bash
 pip install -r requirements.txt
 ```
 
----
+## Pipeline Phases
 
-## 🛡️ Engineering Guardrails
-
-- **Explicit Meter Schema**: `load_meter_dataframe` enforces `METER_SCHEMA` (`LCLid`, `tstp`, `energy(kWh/hh)`) without `inferSchema` on the ~30M+ row consumption logs; `load_small_csv` is reserved exclusively for small lookup CSVs.
-- **Colab Spark Configuration**: `get_spark_session` configures `local[*]`, `4g` driver memory, `8` shuffle partitions, and `spark.sql.ansi.enabled=false`.
-- **Driver Memory Protection**: Unaggregated `.collect()` or `.toPandas()` calls are prohibited; distributed transformations execute inside Spark workers and only compact aggregated summaries ($\le$ 100 rows) are collected for Matplotlib plotting.
-
----
-
-## 🚀 Pipeline Phases
-
-1. **Phase 1 — HDFS Setup & Core RDD Operations (`notebooks/01_hdfs_and_rdd_ops.ipynb`)**:
-   - Pseudo-distributed Hadoop HDFS setup (`hdfs://localhost:9000`, `dfs.replication=1`) and raw CSV block ingestion into `/raw`.
-   - Modular pure functions in `src/rdd_ops.py` covering all 7 core RDD operations (`filter`, `map`, `flatMap`, `reduce`, `groupByKey`, `reduceByKey`, `join`).
-2. **Phase 2 — Cleaning, Outliers & Parquet (`notebooks/02_cleaning_and_outliers.ipynb`)**:
-   - DataFrame string cleansing (`"Null"` literals, `Acorn` parsing), deduplication, missing-value handling, distributed `approxQuantile` IQR outlier filtering, and CSV-to-Parquet compression into `/cleaned`.
-3. **Phase 3 — Spark SQL, Broadcast Joins & EDA (`notebooks/03_spark_sql_and_eda.ipynb`)**:
-   - Broadcast Joins across consumption, tariff (`stdorToU`), and weather tables, Spark SQL queries written to `/analytics`, and Matplotlib EDA visualizations evaluating Dynamic Time-of-Use peak load shifting.
+1. **Phase 1 (`notebooks/01_hdfs_and_rdd_ops.ipynb`)**: Starts single-node Hadoop HDFS, ingests raw CSV files into `/raw`, and executes the 7 core RDD operations from `src/rdd_ops.py` (`filter`, `map`, `flatMap`, `reduce`, `groupByKey`, `reduceByKey`, `join`).
+2. **Phase 2 (`notebooks/02_cleaning_and_outliers.ipynb`)**: Loads raw meter logs using `METER_SCHEMA` (without `inferSchema`), cleans missing values and duplicates, filters outliers with `approxQuantile` IQR bounds, and writes Parquet output to `/cleaned`.
+3. **Phase 3 (`notebooks/03_spark_sql_and_eda.ipynb`)**: Uses Broadcast Joins across consumption, household tariffs, and weather lookup tables, runs Spark SQL aggregations saved to `/analytics`, and plots summary charts with Matplotlib.
