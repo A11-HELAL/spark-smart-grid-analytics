@@ -7,7 +7,7 @@
 - Ahmed Saad
 - Mohamed Abu-elhajjaj
 - Shrief Abdelmoati
-- Moustafa Mahmoud
+- Hassan Abdmaged
 - Sameh Esam
 
 ## Project Overview
