@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -166,13 +167,14 @@ def _eval_tree(tree: dict[str, Any], x: list[float]) -> float:
 def _get_xgb_booster(bundle: dict[str, Any]) -> Any:
     """Lazy-load and cache an xgboost.Booster from the bundle's raw JSON payload."""
     booster_json = bundle["booster_json"]
-    booster = _XGB_BOOSTER_CACHE.get(booster_json)
+    cache_key = hashlib.sha256(booster_json.encode("utf-8")).hexdigest()
+    booster = _XGB_BOOSTER_CACHE.get(cache_key)
     if booster is None:
         import xgboost as xgb
 
         booster = xgb.Booster()
         booster.load_model(bytearray(booster_json.encode("utf-8")))
-        _XGB_BOOSTER_CACHE[booster_json] = booster
+        _XGB_BOOSTER_CACHE[cache_key] = booster
     return booster
 
 

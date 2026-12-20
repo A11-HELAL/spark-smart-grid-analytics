@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import re
 import subprocess
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -21,11 +22,13 @@ from src.spark_config import (
 
 ACORN_GROUPS: tuple[str, ...] = ("Affluent", "Comfortable", "Adversity")
 MISSING_TOKENS: list[str] = ["", "NA", "N/A", "NaN", "null", "NULL", "Null", "None", "?", "-"]
+_BLOCK_PATTERN = re.compile(r"^block_(\d+)$")
 
 
 def _block_index(block_name: str) -> int:
-    """Extract numeric index from a block name like 'block_12'."""
-    return int(block_name.split("_")[1])
+    """Extract numeric index from a block name like 'block_12', or 10**9 if non-matching."""
+    match = _BLOCK_PATTERN.match(block_name)
+    return int(match.group(1)) if match else 10**9
 
 
 def _normalize_block_name(raw_name: str) -> str:
@@ -52,6 +55,8 @@ def _infer_selected_blocks_by_acorn(active_households: DataFrame) -> dict[str, l
         if not raw_file:
             continue
         block_name = _normalize_block_name(str(raw_file))
+        if not _BLOCK_PATTERN.match(block_name):
+            continue
         acorn_group = str(row["Acorn_grouped"] or "")
         block_counts[block_name][acorn_group] += int(row["count"])
 
