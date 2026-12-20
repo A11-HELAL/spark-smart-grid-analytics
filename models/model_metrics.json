@@ -1,0 +1,358 @@
+{
+  "winning_model": "Spark XGBoost",
+  "tuned_selected": false,
+  "dataset_summary": {
+    "blocks_per_acorn": 6,
+    "selected_blocks_by_acorn": {
+      "Affluent": [
+        "block_2",
+        "block_16",
+        "block_37",
+        "block_41",
+        "block_42",
+        "block_17"
+      ],
+      "Comfortable": [
+        "block_62",
+        "block_63",
+        "block_64",
+        "block_51",
+        "block_72",
+        "block_50"
+      ],
+      "Adversity": [
+        "block_78",
+        "block_79",
+        "block_106",
+        "block_80",
+        "block_77",
+        "block_95"
+      ]
+    },
+    "clean_meter_rows": 24654828,
+    "hourly_ml_rows": 114406,
+    "train_rows": 91444,
+    "test_rows": 22962,
+    "train_date_range": [
+      "2011-12-05 10:00:00",
+      "2013-09-21 13:00:00"
+    ],
+    "test_date_range": [
+      "2013-09-21 14:00:00",
+      "2014-02-28 00:00:00"
+    ],
+    "parity_max_abs_diff": 0.0
+  },
+  "benchmark_table": [
+    {
+      "model": "Spark XGBoost",
+      "train_rmse": 0.035709,
+      "test_rmse": 0.039286,
+      "test_mae": 0.028105,
+      "test_wape_pct": 9.654,
+      "test_r2": 0.774357,
+      "test_peak_rmse": 0.042991,
+      "overfitting_gap": 0.064176,
+      "time_s": 16.46
+    },
+    {
+      "model": "GBT",
+      "train_rmse": 0.033786,
+      "test_rmse": 0.040643,
+      "test_mae": 0.028731,
+      "test_wape_pct": 9.8689,
+      "test_r2": 0.758504,
+      "test_peak_rmse": 0.047553,
+      "overfitting_gap": 0.096952,
+      "time_s": 114.99
+    },
+    {
+      "model": "Random Forest",
+      "train_rmse": 0.047646,
+      "test_rmse": 0.044597,
+      "test_mae": 0.035741,
+      "test_wape_pct": 12.2768,
+      "test_r2": 0.709221,
+      "test_peak_rmse": 0.04821,
+      "overfitting_gap": 0.003326,
+      "time_s": 70.57
+    },
+    {
+      "model": "Linear Regression",
+      "train_rmse": 0.053374,
+      "test_rmse": 0.046275,
+      "test_mae": 0.037907,
+      "test_wape_pct": 13.0208,
+      "test_r2": 0.686939,
+      "test_peak_rmse": 0.054428,
+      "overfitting_gap": -0.047663,
+      "time_s": 16.77
+    }
+  ],
+  "tuned_metrics": {
+    "model": "Spark XGBoost",
+    "train_rmse": 0.030849,
+    "test_rmse": 0.041065,
+    "test_mae": 0.028424,
+    "test_wape_pct": 9.7636,
+    "test_r2": 0.753464,
+    "test_peak_rmse": 0.046328,
+    "overfitting_gap": 0.126029,
+    "time_s": 129.78
+  },
+  "feature_importance": {
+    "hour": 0.932465,
+    "season": 0.029595,
+    "month": 0.01423,
+    "Acorn_grouped": 0.009003,
+    "heating_degree": 0.004554,
+    "stdorToU": 0.002783,
+    "temperature": 0.002441,
+    "day_of_week": 0.002327,
+    "is_weekend": 0.001228,
+    "humidity": 0.000847,
+    "windSpeed": 0.000528
+  },
+  "hourly_actual_profile": [
+    {
+      "hour": 0,
+      "stdorToU": "Std",
+      "avg_energy_kwh": 0.255689
+    },
+    {
+      "hour": 0,
+      "stdorToU": "ToU",
+      "avg_energy_kwh": 0.237236
+    },
+    {
+      "hour": 1,
+      "stdorToU": "Std",
+      "avg_energy_kwh": 0.220513
+    },
+    {
+      "hour": 1,
+      "stdorToU": "ToU",
+      "avg_energy_kwh": 0.196831
+    },
+    {
+      "hour": 2,
+      "stdorToU": "Std",
+      "avg_energy_kwh": 0.202406
+    },
+    {
+      "hour": 2,
+      "stdorToU": "ToU",
+      "avg_energy_kwh": 0.176056
+    },
+    {
+      "hour": 3,
+      "stdorToU": "Std",
+      "avg_energy_kwh": 0.1947
+    },
+    {
+      "hour": 3,
+      "stdorToU": "ToU",
+      "avg_energy_kwh": 0.166127
+    },
+    {
+      "hour": 4,
+      "stdorToU": "Std",
+      "avg_energy_kwh": 0.194976
+    },
+    {
+      "hour": 4,
+      "stdorToU": "ToU",
+      "avg_energy_kwh": 0.164563
+    },
+    {
+      "hour": 5,
+      "stdorToU": "Std",
+      "avg_energy_kwh": 0.207414
+    },
+    {
+      "hour": 5,
+      "stdorToU": "ToU",
+      "avg_energy_kwh": 0.180951
+    },
+    {
+      "hour": 6,
+      "stdorToU": "Std",
+      "avg_energy_kwh": 0.244022
+    },
+    {
+      "hour": 6,
+      "stdorToU": "ToU",
+      "avg_energy_kwh": 0.221369
+    },
+    {
+      "hour": 7,
+      "stdorToU": "Std",
+      "avg_energy_kwh": 0.286161
+    },
+    {
+      "hour": 7,
+      "stdorToU": "ToU",
+      "avg_energy_kwh": 0.264624
+    },
+    {
+      "hour": 8,
+      "stdorToU": "Std",
+      "avg_energy_kwh": 0.30624
+    },
+    {
+      "hour": 8,
+      "stdorToU": "ToU",
+      "avg_energy_kwh": 0.285752
+    },
+    {
+      "hour": 9,
+      "stdorToU": "Std",
+      "avg_energy_kwh": 0.303281
+    },
+    {
+      "hour": 9,
+      "stdorToU": "ToU",
+      "avg_energy_kwh": 0.286241
+    },
+    {
+      "hour": 10,
+      "stdorToU": "Std",
+      "avg_energy_kwh": 0.29616
+    },
+    {
+      "hour": 10,
+      "stdorToU": "ToU",
+      "avg_energy_kwh": 0.278448
+    },
+    {
+      "hour": 11,
+      "stdorToU": "Std",
+      "avg_energy_kwh": 0.293132
+    },
+    {
+      "hour": 11,
+      "stdorToU": "ToU",
+      "avg_energy_kwh": 0.275952
+    },
+    {
+      "hour": 12,
+      "stdorToU": "Std",
+      "avg_energy_kwh": 0.295067
+    },
+    {
+      "hour": 12,
+      "stdorToU": "ToU",
+      "avg_energy_kwh": 0.277808
+    },
+    {
+      "hour": 13,
+      "stdorToU": "Std",
+      "avg_energy_kwh": 0.295465
+    },
+    {
+      "hour": 13,
+      "stdorToU": "ToU",
+      "avg_energy_kwh": 0.276944
+    },
+    {
+      "hour": 14,
+      "stdorToU": "Std",
+      "avg_energy_kwh": 0.295344
+    },
+    {
+      "hour": 14,
+      "stdorToU": "ToU",
+      "avg_energy_kwh": 0.274919
+    },
+    {
+      "hour": 15,
+      "stdorToU": "Std",
+      "avg_energy_kwh": 0.304937
+    },
+    {
+      "hour": 15,
+      "stdorToU": "ToU",
+      "avg_energy_kwh": 0.28342
+    },
+    {
+      "hour": 16,
+      "stdorToU": "Std",
+      "avg_energy_kwh": 0.329046
+    },
+    {
+      "hour": 16,
+      "stdorToU": "ToU",
+      "avg_energy_kwh": 0.311531
+    },
+    {
+      "hour": 17,
+      "stdorToU": "Std",
+      "avg_energy_kwh": 0.360769
+    },
+    {
+      "hour": 17,
+      "stdorToU": "ToU",
+      "avg_energy_kwh": 0.34752
+    },
+    {
+      "hour": 18,
+      "stdorToU": "Std",
+      "avg_energy_kwh": 0.385988
+    },
+    {
+      "hour": 18,
+      "stdorToU": "ToU",
+      "avg_energy_kwh": 0.375707
+    },
+    {
+      "hour": 19,
+      "stdorToU": "Std",
+      "avg_energy_kwh": 0.406083
+    },
+    {
+      "hour": 19,
+      "stdorToU": "ToU",
+      "avg_energy_kwh": 0.395464
+    },
+    {
+      "hour": 20,
+      "stdorToU": "Std",
+      "avg_energy_kwh": 0.420119
+    },
+    {
+      "hour": 20,
+      "stdorToU": "ToU",
+      "avg_energy_kwh": 0.406324
+    },
+    {
+      "hour": 21,
+      "stdorToU": "Std",
+      "avg_energy_kwh": 0.41759
+    },
+    {
+      "hour": 21,
+      "stdorToU": "ToU",
+      "avg_energy_kwh": 0.403094
+    },
+    {
+      "hour": 22,
+      "stdorToU": "Std",
+      "avg_energy_kwh": 0.380724
+    },
+    {
+      "hour": 22,
+      "stdorToU": "ToU",
+      "avg_energy_kwh": 0.364494
+    },
+    {
+      "hour": 23,
+      "stdorToU": "Std",
+      "avg_energy_kwh": 0.315038
+    },
+    {
+      "hour": 23,
+      "stdorToU": "ToU",
+      "avg_energy_kwh": 0.300091
+    }
+  ]
+}
