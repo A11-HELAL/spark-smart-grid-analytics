@@ -117,7 +117,6 @@ def export_spark_pipeline_bundle(
 
 
 def load_bundle(path: str | Path) -> dict[str, Any]:
-    """Load an exported JSON model bundle from disk."""
     with Path(path).open("r", encoding="utf-8") as f:
         return json.load(f)
 
@@ -221,5 +220,4 @@ def predict_batch(rows: list[dict[str, Any]], bundle: dict[str, Any]) -> list[fl
 
 
 def predict_one(row: dict[str, Any], bundle: dict[str, Any]) -> float:
-    """Predict a single raw feature dict using the exported model bundle."""
     return predict_batch([row], bundle)[0]

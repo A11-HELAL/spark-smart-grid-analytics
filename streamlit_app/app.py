@@ -85,13 +85,11 @@ PRESETS: dict[str, dict[str, Any]] = {
 
 @st.cache_resource
 def get_model_bundle() -> dict[str, Any]:
-    """Load the exported Spark XGBoost JSON bundle once per server process."""
     return load_bundle(BUNDLE_PATH)
 
 
 @st.cache_data
 def get_model_metrics() -> dict[str, Any]:
-    """Load Phase 4 evaluation telemetry, feature importance, and hourly profile."""
     return json.loads(METRICS_PATH.read_text(encoding="utf-8"))
 
 
@@ -181,7 +179,6 @@ def make_forecast_figure(
     selected_hour: int,
     unit_label: str,
 ) -> go.Figure:
-    """Create the interactive 24-hour Std vs ToU demand Plotly chart."""
     fig = go.Figure()
     fig.add_trace(
         go.Scatter(
@@ -254,7 +251,6 @@ def make_benchmark_figure(
     metric_col: str,
     metric_label: str,
 ) -> go.Figure:
-    """Plot distributed Spark MLlib model comparison bars for the selected metric."""
     colors = [
         "#10B981" if row["status"] == "winner" else ("#F43F5E" if row["status"] == "rejected" else "#22D3EE")
         for _, row in benchmark_df.iterrows()
@@ -286,7 +282,6 @@ def make_importance_figure(
     importance: dict[str, float],
     zoom_non_hour: bool,
 ) -> go.Figure:
-    """Plot grouped XGBoost gain importance, with optional zoom excluding hour."""
     items = [
         (feat, val * 100.0)
         for feat, val in importance.items()
@@ -319,7 +314,6 @@ def make_importance_figure(
 
 
 def make_historical_figure(hourly_actual: list[dict[str, Any]]) -> go.Figure:
-    """Plot empirical 24-hour mean demand across the 114,406 cleaned cohort-hours."""
     df = pd.DataFrame(hourly_actual)
     std_df = df[df["stdorToU"] == "Std"].sort_values("hour")
     tou_df = df[df["stdorToU"] == "ToU"].sort_values("hour")
@@ -366,7 +360,6 @@ def make_historical_figure(hourly_actual: list[dict[str, Any]]) -> go.Figure:
 
 
 def make_cohort_figure() -> go.Figure:
-    """Plot stacked household counts per ACORN group and tariff plan."""
     df = pd.DataFrame(COHORT_HOUSEHOLD_COUNTS)
     fig = go.Figure()
     fig.add_trace(

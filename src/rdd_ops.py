@@ -29,7 +29,6 @@ def filter_valid_meter_rows(raw_rdd: RDD) -> RDD:
 
 
 def map_to_household_kwh_pairs(valid_rdd: RDD) -> RDD:
-    """Map validated meter records into (LCLid, kWh) key-value pairs."""
     return valid_rdd.map(lambda record: (record[0], float(record[2])))
 
 
@@ -46,17 +45,14 @@ def extract_tariff_acorn_tokens(household_raw_rdd: RDD) -> RDD:
 
 
 def find_peak_reading(pair_rdd: RDD) -> Tuple[str, float]:
-    """Find the single (LCLid, kWh) record with the highest reading."""
     return pair_rdd.reduce(lambda a, b: a if a[1] >= b[1] else b)
 
 
 def group_readings_by_household(pair_rdd: RDD) -> RDD:
-    """Group all kWh readings per household ID into a list."""
     return pair_rdd.groupByKey().mapValues(list)
 
 
 def sum_kwh_by_household(pair_rdd: RDD) -> RDD:
-    """Sum total kWh consumption for each household using reduceByKey."""
     return pair_rdd.reduceByKey(lambda a, b: a + b)
 
 
@@ -68,7 +64,6 @@ def join_and_aggregate_by_tariff(
     # Join on LCLid -> (LCLid, (total_kwh, tariff))
     joined_rdd = meter_totals_rdd.join(household_tariff_rdd)
 
-    # Map to (tariff, (total_kwh, 1)) and sum totals + household counts
     tariff_pairs = joined_rdd.map(lambda item: (item[1][1], (item[1][0], 1)))
     tariff_aggregated = tariff_pairs.reduceByKey(
         lambda a, b: (a[0] + b[0], a[1] + b[1])

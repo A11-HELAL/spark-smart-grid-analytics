@@ -32,13 +32,11 @@ def _block_index(block_name: str) -> int:
 
 
 def _normalize_block_name(raw_name: str) -> str:
-    """Strip whitespace and optional '.csv' suffix from a block identifier."""
     cleaned = raw_name.strip()
     return cleaned[:-4] if cleaned.endswith(".csv") else cleaned
 
 
 def _hdfs_dir_exists(hdfs_dir: str) -> bool:
-    """Return True when the given HDFS path exists as a directory."""
     return subprocess.run(["hdfs", "dfs", "-test", "-d", hdfs_dir], check=False).returncode == 0
 
 

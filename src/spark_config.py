@@ -3,7 +3,6 @@
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql.types import StringType, StructField, StructType
 
-# Three-layer HDFS directory layout
 HDFS_BASE_URL: str = "hdfs://localhost:9000"
 HDFS_RAW_DIR: str = "/raw"
 HDFS_CLEANED_DIR: str = "/cleaned"
